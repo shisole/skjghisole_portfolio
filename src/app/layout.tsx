@@ -1,5 +1,8 @@
 import "./globals.css";
 import { type Metadata } from "next";
+import { JetBrains_Mono } from "next/font/google";
+
+const mono = JetBrains_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Stephen Karl Hisole | Portfolio",
@@ -9,7 +12,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="bg-black text-white overflow-hidden">{children}</body>
+      <body className={`${mono.className} bg-black text-white overflow-hidden`}>{children}</body>
     </html>
   );
 }
