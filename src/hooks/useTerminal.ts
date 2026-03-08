@@ -11,21 +11,34 @@ export interface TerminalLine {
 }
 
 const WELCOME_LINES: TerminalLine[] = [
-  { id: 0, type: "welcome", content: "Welcome to stephen-karl.dev" },
   {
-    id: 1,
+    id: 0,
     type: "welcome",
-    content:
-      '"Building things on the internet while pretending to understand what I\'m doing."',
+    content: [
+      "     _             _                      _              _",
+      " ___| |_ ___ _ __ | |__   ___ _ __       | | ____ _ _ __| |",
+      "/ __| __/ _ \\ '_ \\| '_ \\ / _ \\ '_ \\ _____| |/ / _` | '__| |",
+      "\\__ \\ ||  __/ |_) | | | |  __/ | | |_____|   < (_| | |  | |",
+      "|___/\\__\\___| .__/|_| |_|\\___|_| |_|     |_|\\_\\__,_|_|  |_|",
+      "            |_|",
+    ].join("\n"),
   },
-  { id: 2, type: "welcome", content: "" },
+  { id: 1, type: "welcome", content: "" },
+  { id: 2, type: "welcome", content: "Welcome to stephen-karl.dev" },
   {
     id: 3,
     type: "welcome",
     content:
-      "Type 'help' for available commands or click a folder to navigate.",
+      '"Building things on the internet while pretending to understand what I\'m doing."',
   },
   { id: 4, type: "welcome", content: "" },
+  {
+    id: 5,
+    type: "welcome",
+    content:
+      "Type 'help' for available commands or click a folder to navigate.",
+  },
+  { id: 6, type: "welcome", content: "" },
 ];
 
 export function useTerminal() {
@@ -207,11 +220,41 @@ export function useTerminal() {
     [currentPath, addLines, executeCommand, autoDisplayDirectory],
   );
 
+  const getCompletions = useCallback(
+    (input: string): string[] => {
+      const node = getCurrentNode();
+      if (!node || !node.children) return [];
+
+      const parts = input.trimStart().split(/\s+/);
+      const cmd = parts[0] ?? "";
+      const partial = parts.length > 1 ? parts.slice(1).join(" ") : "";
+
+      // If no command yet or still typing the command, match commands
+      if (parts.length <= 1) {
+        const commands = ["ls", "cd", "cat", "clear", "help"];
+        if (!cmd) return commands;
+        return commands.filter((c) => c.startsWith(cmd));
+      }
+
+      // Filter children based on command
+      const lowerPartial = partial.toLowerCase();
+      return node.children
+        .filter((child) => {
+          if (cmd === "cd" && child.type !== "directory") return false;
+          if (cmd === "cat" && child.type !== "file") return false;
+          return child.name.toLowerCase().startsWith(lowerPartial);
+        })
+        .map((child) => child.name);
+    },
+    [getCurrentNode],
+  );
+
   return {
     lines,
     currentPath,
     getPrompt,
     executeCommand,
     navigateTo,
+    getCompletions,
   };
 }
