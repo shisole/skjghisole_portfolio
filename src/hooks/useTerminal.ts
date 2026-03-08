@@ -112,6 +112,22 @@ export function useTerminal() {
             return;
           }
           setCurrentPath(targetPath);
+
+          // Auto-display content after cd
+          setTimeout(() => {
+            if (targetNode.children?.length === 1 && targetNode.children[0].name === "README.md") {
+              // Auto-display README content
+              addLines([{ type: "output", content: targetNode.children[0].content ?? "" }]);
+            } else {
+              // Auto-ls
+              const items = listDirectory(targetNode);
+              const clickTargets = targetNode.children?.map((c) => ({
+                name: c.name,
+                isDirectory: c.type === "directory",
+              })) ?? [];
+              addLines([{ type: "output", content: items.join("    "), clickTargets }]);
+            }
+          }, 50);
           break;
         }
 
@@ -182,6 +198,22 @@ export function useTerminal() {
         const targetNode = resolvePath(targetPath);
         if (targetNode && targetNode.type === "directory") {
           setCurrentPath(targetPath);
+
+          // Auto-display content after navigation
+          setTimeout(() => {
+            if (targetNode.children?.length === 1 && targetNode.children[0].name === "README.md") {
+              // Auto-display README content
+              addLines([{ type: "output", content: targetNode.children[0].content ?? "" }]);
+            } else {
+              // Auto-ls
+              const items = listDirectory(targetNode);
+              const clickTargets = targetNode.children?.map((c) => ({
+                name: c.name,
+                isDirectory: c.type === "directory",
+              })) ?? [];
+              addLines([{ type: "output", content: items.join("    "), clickTargets }]);
+            }
+          }, 50);
         }
       } else {
         executeCommand(`cat ${name}`);
