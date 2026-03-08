@@ -72,9 +72,10 @@ export default function Scene({ onAnimationComplete }: SceneProps) {
       camera={{ fov: 50, near: 0.1, far: 100, position: [0, 4, 8] }}
       className="h-screen w-screen"
     >
-      <ambientLight intensity={0.3} />
-      <directionalLight position={[5, 5, 5]} intensity={0.8} />
-      <pointLight position={[0, 2, 0]} intensity={0.5} color="#00ff00" />
+      <ambientLight intensity={0.7} />
+      <directionalLight position={[5, 5, 5]} intensity={1.2} />
+      <directionalLight position={[-3, 3, 2]} intensity={0.4} />
+      <pointLight position={[0, 2, 0]} intensity={0.8} color="#00ff00" />
       <MacbookModel />
       <CameraAnimation onComplete={onAnimationComplete} />
     </Canvas>

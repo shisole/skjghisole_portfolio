@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { type FSNode, resolvePath, listDirectory } from "@/lib/filesystem";
 
 export interface TerminalLine {
@@ -31,7 +31,7 @@ const WELCOME_LINES: TerminalLine[] = [
 export function useTerminal() {
   const [currentPath, setCurrentPath] = useState<string[]>(["~"]);
   const [lines, setLines] = useState<TerminalLine[]>(WELCOME_LINES);
-  const [, setLineCounter] = useState(WELCOME_LINES.length);
+  const lineCounterRef = useRef(WELCOME_LINES.length);
 
   const getPrompt = useCallback(() => {
     return `stephen@portfolio:${currentPath.join("/")}$`;
@@ -43,14 +43,12 @@ export function useTerminal() {
 
   const addLines = useCallback(
     (newLines: Omit<TerminalLine, "id">[]) => {
-      setLineCounter((prev) => {
-        const startId = prev;
-        setLines((old) => [
-          ...old,
-          ...newLines.map((line, i) => ({ ...line, id: startId + i })),
-        ]);
-        return prev + newLines.length;
-      });
+      const startId = lineCounterRef.current;
+      lineCounterRef.current += newLines.length;
+      setLines((old) => [
+        ...old,
+        ...newLines.map((line, i) => ({ ...line, id: startId + i })),
+      ]);
     },
     [],
   );
