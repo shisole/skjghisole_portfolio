@@ -2,6 +2,7 @@
 
 import { useRef, useEffect } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
+import { Environment, ContactShadows } from "@react-three/drei";
 import { type PerspectiveCamera as PerspectiveCameraType } from "three";
 import gsap from "gsap";
 import MacbookModel from "./MacbookModel";
@@ -17,8 +18,8 @@ function CameraAnimation({ onComplete }: { onComplete: () => void }) {
     const cam = camera as PerspectiveCameraType;
 
     // Start position: far back, above
-    cam.position.set(0, 4, 8);
-    cam.lookAt(0, 0.5, 0);
+    cam.position.set(0, 3.5, 7);
+    cam.lookAt(0, 0.3, 0);
 
     const timeline = gsap.timeline({
       onComplete,
@@ -27,31 +28,31 @@ function CameraAnimation({ onComplete }: { onComplete: () => void }) {
     // Phase 1: Approach the desk (2s)
     timeline.to(cam.position, {
       x: 0,
-      y: 2,
-      z: 4,
+      y: 1.5,
+      z: 3.5,
       duration: 2,
       ease: "power2.inOut",
-      onUpdate: () => cam.lookAt(0, 0.8, 0),
+      onUpdate: () => cam.lookAt(0, 0.5, 0),
     });
 
     // Phase 2: Zoom into the screen (1.5s)
     timeline.to(cam.position, {
       x: 0,
-      y: 1.2,
-      z: 0.5,
+      y: 0.9,
+      z: 0.8,
       duration: 1.5,
       ease: "power2.inOut",
-      onUpdate: () => cam.lookAt(0, 1.2, -0.92),
+      onUpdate: () => cam.lookAt(0, 0.88, -0.94),
     });
 
     // Phase 3: Fill viewport with screen (1s)
     timeline.to(cam.position, {
       x: 0,
-      y: 1.2,
-      z: -0.3,
+      y: 0.88,
+      z: -0.2,
       duration: 1,
       ease: "power3.in",
-      onUpdate: () => cam.lookAt(0, 1.2, -0.92),
+      onUpdate: () => cam.lookAt(0, 0.88, -0.94),
     });
 
     return () => {
@@ -69,13 +70,34 @@ interface SceneProps {
 export default function Scene({ onAnimationComplete }: SceneProps) {
   return (
     <Canvas
-      camera={{ fov: 50, near: 0.1, far: 100, position: [0, 4, 8] }}
+      shadows
+      camera={{ fov: 45, near: 0.1, far: 100, position: [0, 3.5, 7] }}
       className="h-screen w-screen"
     >
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[5, 5, 5]} intensity={1.2} />
-      <directionalLight position={[-3, 3, 2]} intensity={0.4} />
-      <pointLight position={[0, 2, 0]} intensity={0.8} color="#00ff00" />
+      {/* Lighting */}
+      <ambientLight intensity={0.4} />
+      <directionalLight
+        position={[3, 5, 4]}
+        intensity={1.0}
+        castShadow
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
+      />
+      <directionalLight position={[-2, 3, 1]} intensity={0.3} />
+      <pointLight position={[0, 1.5, 0]} intensity={0.5} color="#00ff00" />
+
+      {/* Environment for realistic reflections */}
+      <Environment preset="city" environmentIntensity={0.3} />
+
+      {/* Contact shadow beneath the table */}
+      <ContactShadows
+        position={[0, -2.76, 0]}
+        opacity={0.4}
+        scale={10}
+        blur={2}
+        far={5}
+      />
+
       <MacbookModel />
       <CameraAnimation onComplete={onAnimationComplete} />
     </Canvas>
