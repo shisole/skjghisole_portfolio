@@ -31,7 +31,7 @@ const WELCOME_LINES: TerminalLine[] = [
 export function useTerminal() {
   const [currentPath, setCurrentPath] = useState<string[]>(["~"]);
   const [lines, setLines] = useState<TerminalLine[]>(WELCOME_LINES);
-  const [lineCounter, setLineCounter] = useState(WELCOME_LINES.length);
+  const [, setLineCounter] = useState(WELCOME_LINES.length);
 
   const getPrompt = useCallback(() => {
     return `stephen@portfolio:${currentPath.join("/")}$`;
@@ -53,6 +53,23 @@ export function useTerminal() {
       });
     },
     [],
+  );
+
+  const autoDisplayDirectory = useCallback(
+    (node: FSNode) => {
+      if (node.children?.length === 1 && node.children[0].name === "README.md") {
+        addLines([{ type: "output", content: node.children[0].content ?? "" }]);
+      } else {
+        const items = listDirectory(node);
+        const clickTargets =
+          node.children?.map((c) => ({
+            name: c.name,
+            isDirectory: c.type === "directory",
+          })) ?? [];
+        addLines([{ type: "output", content: items.join("    "), clickTargets }]);
+      }
+    },
+    [addLines],
   );
 
   const executeCommand = useCallback(
@@ -112,22 +129,7 @@ export function useTerminal() {
             return;
           }
           setCurrentPath(targetPath);
-
-          // Auto-display content after cd
-          setTimeout(() => {
-            if (targetNode.children?.length === 1 && targetNode.children[0].name === "README.md") {
-              // Auto-display README content
-              addLines([{ type: "output", content: targetNode.children[0].content ?? "" }]);
-            } else {
-              // Auto-ls
-              const items = listDirectory(targetNode);
-              const clickTargets = targetNode.children?.map((c) => ({
-                name: c.name,
-                isDirectory: c.type === "directory",
-              })) ?? [];
-              addLines([{ type: "output", content: items.join("    "), clickTargets }]);
-            }
-          }, 50);
+          autoDisplayDirectory(targetNode);
           break;
         }
 
@@ -186,7 +188,7 @@ export function useTerminal() {
           ]);
       }
     },
-    [currentPath, getCurrentNode, addLines],
+    [currentPath, getCurrentNode, addLines, autoDisplayDirectory],
   );
 
   const navigateTo = useCallback(
@@ -198,28 +200,13 @@ export function useTerminal() {
         const targetNode = resolvePath(targetPath);
         if (targetNode && targetNode.type === "directory") {
           setCurrentPath(targetPath);
-
-          // Auto-display content after navigation
-          setTimeout(() => {
-            if (targetNode.children?.length === 1 && targetNode.children[0].name === "README.md") {
-              // Auto-display README content
-              addLines([{ type: "output", content: targetNode.children[0].content ?? "" }]);
-            } else {
-              // Auto-ls
-              const items = listDirectory(targetNode);
-              const clickTargets = targetNode.children?.map((c) => ({
-                name: c.name,
-                isDirectory: c.type === "directory",
-              })) ?? [];
-              addLines([{ type: "output", content: items.join("    "), clickTargets }]);
-            }
-          }, 50);
+          autoDisplayDirectory(targetNode);
         }
       } else {
         executeCommand(`cat ${name}`);
       }
     },
-    [currentPath, addLines, executeCommand],
+    [currentPath, addLines, executeCommand, autoDisplayDirectory],
   );
 
   return {
