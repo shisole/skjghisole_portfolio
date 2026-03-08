@@ -3,11 +3,20 @@
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import Terminal from "@/components/Terminal";
+import MobileMessage from "@/components/MobileMessage";
 
 const Scene = dynamic(() => import("@/components/Scene"), { ssr: false });
 
 export default function Home() {
+  const [isMobile, setIsMobile] = useState(false);
   const [phase, setPhase] = useState<"scene" | "fading" | "terminal">("scene");
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 1024);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
   const handleAnimationComplete = () => {
     setPhase("fading");
@@ -19,6 +28,10 @@ export default function Home() {
       return () => clearTimeout(timeout);
     }
   }, [phase]);
+
+  if (isMobile) {
+    return <MobileMessage />;
+  }
 
   return (
     <main className="h-screen w-screen bg-black relative">
