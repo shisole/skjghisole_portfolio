@@ -318,12 +318,14 @@ interface SceneProps {
   animationDirection: "in" | "out" | "idle";
   onAnimationComplete: () => void;
   onScreenClick?: () => void;
+  showClickMessage?: boolean;
 }
 
 export default function Scene({
   animationDirection,
   onAnimationComplete,
   onScreenClick,
+  showClickMessage = animationDirection === "idle",
 }: SceneProps) {
   return (
     <Canvas
@@ -339,7 +341,7 @@ export default function Scene({
 
       <Suspense fallback={null}>
         <MacbookModel
-          showClickMessage={animationDirection === "idle"}
+          showClickMessage={showClickMessage}
           onScreenClick={onScreenClick}
         />
       </Suspense>

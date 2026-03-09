@@ -116,6 +116,7 @@ export default function Home() {
           animationDirection={animationDirection}
           onAnimationComplete={handleAnimationComplete}
           onScreenClick={() => {}}
+          showClickMessage={false}
         />
       </div>
 
