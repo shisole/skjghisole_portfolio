@@ -4,21 +4,25 @@ import { useState, useEffect, useCallback } from "react";
 import dynamic from "next/dynamic";
 import Terminal from "@/components/Terminal";
 import MobileMessage from "@/components/MobileMessage";
+import LandingOverlay from "@/components/LandingOverlay";
+import GUIPortfolio from "@/components/GUIPortfolio";
 
 const Scene = dynamic(() => import("@/components/Scene"), { ssr: false });
 
 type Phase =
-  | "scene"       // Initial load — camera zooms in automatically
-  | "zooming-in"  // Camera animates toward screen (re-open)
-  | "fading-in"   // Cross-fade scene → terminal
-  | "terminal"    // Terminal fully visible
-  | "fading-out"  // Cross-fade terminal → scene
-  | "zooming-out" // Camera animates back to wide shot
-  | "idle";        // Resting at wide shot, "click to interact"
+  | "landing"       // Initial — 3D scene backdrop with mode picker overlay
+  | "zooming-in"    // Camera animates toward screen (terminal path)
+  | "fading-in"     // Cross-fade scene → terminal
+  | "terminal"      // Terminal fully visible
+  | "fading-out"    // Cross-fade terminal → scene
+  | "zooming-out"   // Camera animates back to wide shot
+  | "fading-to-gui" // Cross-fade scene → GUI
+  | "gui"           // GUI bento grid fully visible
+  | "fading-from-gui"; // Cross-fade GUI → scene (back to landing)
 
 export default function Home() {
   const [isMobile, setIsMobile] = useState(false);
-  const [phase, setPhase] = useState<Phase>("scene");
+  const [phase, setPhase] = useState<Phase>("landing");
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 1024);
@@ -29,10 +33,10 @@ export default function Home() {
 
   // Scene animation completed
   const handleAnimationComplete = useCallback(() => {
-    if (phase === "scene" || phase === "zooming-in") {
+    if (phase === "zooming-in") {
       setPhase("fading-in");
     } else if (phase === "zooming-out") {
-      setPhase("idle");
+      setPhase("landing");
     }
   }, [phase]);
 
@@ -46,6 +50,14 @@ export default function Home() {
       const timeout = setTimeout(() => setPhase("zooming-out"), 700);
       return () => clearTimeout(timeout);
     }
+    if (phase === "fading-to-gui") {
+      const timeout = setTimeout(() => setPhase("gui"), 700);
+      return () => clearTimeout(timeout);
+    }
+    if (phase === "fading-from-gui") {
+      const timeout = setTimeout(() => setPhase("landing"), 700);
+      return () => clearTimeout(timeout);
+    }
   }, [phase]);
 
   // Terminal close → start fading out
@@ -53,32 +65,48 @@ export default function Home() {
     setPhase("fading-out");
   }, []);
 
-  // Click on laptop screen → start zooming in
-  const handleScreenClick = useCallback(() => {
+  // Landing mode selection callbacks
+  const handleSelectTerminal = useCallback(() => {
     setPhase("zooming-in");
+  }, []);
+
+  const handleSelectGUI = useCallback(() => {
+    setPhase("fading-to-gui");
+  }, []);
+
+  const handleGUIBack = useCallback(() => {
+    setPhase("fading-from-gui");
   }, []);
 
   if (isMobile) {
     return <MobileMessage />;
   }
 
-  // Determine animation direction for Scene
+  // Animation direction: only zoom for terminal path
   const animationDirection =
-    phase === "scene" || phase === "zooming-in"
+    phase === "zooming-in"
       ? "in"
       : phase === "zooming-out"
         ? "out"
         : "idle";
 
-  // Scene visible when not in terminal-only phase
-  const sceneVisible = phase !== "terminal" && phase !== "fading-in";
-  // Terminal visible during fade-in, terminal, and fade-out
+  // Scene visible during landing and terminal transitions (not during GUI)
+  const sceneVisible = phase === "landing" || phase === "zooming-in" || phase === "zooming-out" || phase === "fading-out";
+
+  // Terminal visible during its phases
   const terminalVisible =
     phase === "fading-in" || phase === "terminal" || phase === "fading-out";
 
+  // Landing overlay visible only during landing
+  const landingVisible = phase === "landing";
+
+  // GUI visible during its phases
+  const guiVisible =
+    phase === "fading-to-gui" || phase === "gui" || phase === "fading-from-gui";
+
   return (
     <main className="h-screen w-screen bg-black relative">
-      {/* 3D Scene — always mounted, hidden via opacity */}
+      {/* 3D Scene */}
       <div
         className={`absolute inset-0 transition-opacity duration-700 ${
           sceneVisible ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -87,9 +115,19 @@ export default function Home() {
         <Scene
           animationDirection={animationDirection}
           onAnimationComplete={handleAnimationComplete}
-          onScreenClick={handleScreenClick}
+          onScreenClick={() => {}}
         />
       </div>
+
+      {/* Landing overlay */}
+      {landingVisible && (
+        <div className="absolute inset-0">
+          <LandingOverlay
+            onSelectTerminal={handleSelectTerminal}
+            onSelectGUI={handleSelectGUI}
+          />
+        </div>
+      )}
 
       {/* Terminal */}
       {terminalVisible && (
@@ -99,6 +137,17 @@ export default function Home() {
           }`}
         >
           <Terminal onClose={handleClose} />
+        </div>
+      )}
+
+      {/* GUI Portfolio */}
+      {guiVisible && (
+        <div
+          className={`absolute inset-0 transition-opacity duration-700 ${
+            phase === "gui" ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <GUIPortfolio onBack={handleGUIBack} />
         </div>
       )}
     </main>
