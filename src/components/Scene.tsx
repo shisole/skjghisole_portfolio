@@ -7,9 +7,11 @@ import * as THREE from "three";
 
 function MacbookModel({
   showClickMessage,
+  showScreenContent = true,
   onScreenClick,
 }: {
   showClickMessage: boolean;
+  showScreenContent?: boolean;
   onScreenClick?: () => void;
 }) {
   const { scene } = useGLTF("/models/macbook.glb");
@@ -33,7 +35,7 @@ function MacbookModel({
     <group>
       <primitive object={scene} scale={0.1} position={[0, 0, 0]} />
       {/* Terminal overlay on screen */}
-      <Html
+      {showScreenContent && <Html
         transform
         position={[0, 1.18, -1.31]}
         rotation={[-0.38, 0, 0]}
@@ -193,7 +195,7 @@ function MacbookModel({
             </div>
           </div>
         )}
-      </Html>
+      </Html>}
     </group>
   );
 }
@@ -319,6 +321,7 @@ interface SceneProps {
   onAnimationComplete: () => void;
   onScreenClick?: () => void;
   showClickMessage?: boolean;
+  showScreenContent?: boolean;
 }
 
 export default function Scene({
@@ -326,6 +329,7 @@ export default function Scene({
   onAnimationComplete,
   onScreenClick,
   showClickMessage = animationDirection === "idle",
+  showScreenContent = true,
 }: SceneProps) {
   return (
     <Canvas
@@ -342,6 +346,7 @@ export default function Scene({
       <Suspense fallback={null}>
         <MacbookModel
           showClickMessage={showClickMessage}
+          showScreenContent={showScreenContent}
           onScreenClick={onScreenClick}
         />
       </Suspense>

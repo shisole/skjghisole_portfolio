@@ -115,8 +115,7 @@ export default function Home() {
         <Scene
           animationDirection={animationDirection}
           onAnimationComplete={handleAnimationComplete}
-          onScreenClick={() => {}}
-          showClickMessage={false}
+          showScreenContent={phase !== "landing"}
         />
       </div>
 
