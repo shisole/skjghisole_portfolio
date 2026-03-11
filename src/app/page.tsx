@@ -91,14 +91,11 @@ export default function Home() {
         : "idle";
 
   // Scene visible during landing and terminal transitions (not during GUI)
-  const sceneVisible = phase === "landing" || phase === "zooming-in" || phase === "zooming-out" || phase === "fading-out";
+  const sceneVisible = phase === "landing" || phase === "zooming-in" || phase === "zooming-out" || phase === "fading-out" || phase === "fading-to-gui";
 
   // Terminal visible during its phases
   const terminalVisible =
     phase === "fading-in" || phase === "terminal" || phase === "fading-out";
-
-  // Landing overlay visible only during landing
-  const landingVisible = phase === "landing";
 
   // GUI visible during its phases
   const guiVisible =
@@ -119,15 +116,17 @@ export default function Home() {
         />
       </div>
 
-      {/* Landing overlay */}
-      {landingVisible && (
-        <div className="absolute inset-0">
-          <LandingOverlay
-            onSelectTerminal={handleSelectTerminal}
-            onSelectGUI={handleSelectGUI}
-          />
-        </div>
-      )}
+      {/* Landing overlay — always mounted, fades via opacity */}
+      <div
+        className={`absolute inset-0 transition-opacity duration-700 ${
+          phase === "landing" ? "opacity-100" : "opacity-0 pointer-events-none"
+        }`}
+      >
+        <LandingOverlay
+          onSelectTerminal={handleSelectTerminal}
+          onSelectGUI={handleSelectGUI}
+        />
+      </div>
 
       {/* Terminal */}
       {terminalVisible && (

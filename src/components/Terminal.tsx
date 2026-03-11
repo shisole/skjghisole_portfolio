@@ -22,10 +22,12 @@ function TerminalTab({
   isActive,
   tabId,
   onPathChange,
+  onExit,
 }: {
   isActive: boolean;
   tabId: number;
   onPathChange: (tabId: number, path: string) => void;
+  onExit?: () => void;
 }) {
   const {
     lines,
@@ -34,7 +36,7 @@ function TerminalTab({
     executeCommand,
     navigateTo,
     getCompletions,
-  } = useTerminal();
+  } = useTerminal(onExit);
   const [input, setInput] = useState("");
   const [booting, setBooting] = useState(true);
   const [visibleLines, setVisibleLines] = useState(0);
@@ -313,6 +315,7 @@ export default function Terminal({ onClose }: { onClose?: () => void }) {
           tabId={tab.id}
           isActive={tab.id === activeTabId}
           onPathChange={updateTabLabel}
+          onExit={onClose}
         />
       ))}
     </div>

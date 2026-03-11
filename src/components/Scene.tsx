@@ -247,7 +247,7 @@ function CameraAnimation({
 
   const keyframesIn = useMemo(
     () => [
-      { t: 0, pos: new THREE.Vector3(0, 3, 7), look: new THREE.Vector3(0, 1, 0) },
+      { t: 0, pos: new THREE.Vector3(0, 3.5, 9), look: new THREE.Vector3(0, 0.8, 0) },
       { t: 0.5, pos: new THREE.Vector3(0, 2, 3.5), look: new THREE.Vector3(0, 1.08, -0.45) },
       { t: 1, pos: new THREE.Vector3(0, 1.5, 1.0), look: new THREE.Vector3(0, 1.2, -1.3) },
     ],
@@ -259,7 +259,7 @@ function CameraAnimation({
     () => [
       { t: 0, pos: new THREE.Vector3(0, 1.5, 1.0), look: new THREE.Vector3(0, 1.2, -1.3) },
       { t: 0.5, pos: new THREE.Vector3(0, 2, 3.5), look: new THREE.Vector3(0, 1.08, -0.45) },
-      { t: 1, pos: new THREE.Vector3(0, 3, 7), look: new THREE.Vector3(0, 1, 0) },
+      { t: 1, pos: new THREE.Vector3(0, 3.5, 9), look: new THREE.Vector3(0, 0.8, 0) },
     ],
     [],
   );
@@ -334,7 +334,7 @@ export default function Scene({
   return (
     <Canvas
       gl={{ antialias: true, powerPreference: "default" }}
-      camera={{ fov: 45, near: 0.01, far: 100, position: [0, 3, 7] }}
+      camera={{ fov: 45, near: 0.01, far: 100, position: [0, 3.5, 9] }}
       style={{ width: "100vw", height: "100vh", background: "#000" }}
     >
       <ambientLight intensity={1.5} />

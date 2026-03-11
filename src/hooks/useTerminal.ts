@@ -41,7 +41,7 @@ const WELCOME_LINES: TerminalLine[] = [
   { id: 6, type: "welcome", content: "" },
 ];
 
-export function useTerminal() {
+export function useTerminal(onExit?: () => void) {
   const [currentPath, setCurrentPath] = useState<string[]>(["~"]);
   const [lines, setLines] = useState<TerminalLine[]>(WELCOME_LINES);
   const lineCounterRef = useRef(WELCOME_LINES.length);
@@ -169,6 +169,10 @@ export function useTerminal() {
           break;
         }
 
+        case "exit":
+          if (onExit) onExit();
+          return;
+
         case "clear":
           setLines([]);
           break;
@@ -184,6 +188,7 @@ export function useTerminal() {
                 "  cd ..       Go back",
                 "  cat <file>  View file contents",
                 "  clear       Clear the terminal",
+                "  exit        Exit the terminal",
                 "  help        Show this message",
               ].join("\n"),
             },
@@ -231,7 +236,7 @@ export function useTerminal() {
 
       // If no command yet or still typing the command, match commands
       if (parts.length <= 1) {
-        const commands = ["ls", "cd", "cat", "clear", "help"];
+        const commands = ["ls", "cd", "cat", "clear", "exit", "help"];
         if (!cmd) return commands;
         return commands.filter((c) => c.startsWith(cmd));
       }
